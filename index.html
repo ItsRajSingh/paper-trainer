@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-JIFX7tAPCVfG/l2o1lHHb7ZLTMx9elhhQogVAdWXbJg=' 'sha256-l4/RstE0qY6YlmGGqXd3vr+H2Odw2tqx7ONofiGlqmw=' 'sha256-UdtJu0dMyVGCUHQnxfme1f49N7rTN/T4QIlaGCd4uKs=' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data: blob:; connect-src 'self' blob: data: https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-FagTyKXBcTTQn7PyjxxY1RqtkKziS8Te3GAb/sARBAM=' 'sha256-l4/RstE0qY6YlmGGqXd3vr+H2Odw2tqx7ONofiGlqmw=' 'sha256-oLGG8YD+uRGzv0l+O10pI1Iw5bsqY0KCwQrpFu5+Pv4=' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data: blob:; connect-src 'self' blob: data: https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Paper trainer</title>
 <meta name="description" content="Drop in a research paper as a PDF. The trainer explains it paragraph by paragraph and asks you the questions a strict judge would.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='3' width='22' height='26' rx='3' fill='%23fff' stroke='%23222' stroke-width='2'/%3E%3Cpath d='M9 15h14' stroke='%23ffd400' stroke-width='6'/%3E%3Cpath d='M10 9h12M10 15h12M10 21h7' stroke='%23222' stroke-width='2'/%3E%3C/svg%3E">
@@ -158,6 +158,7 @@ dialog::backdrop{background:#0006}dialog[open]{animation:up .3s var(--ease)}dial
 .fs{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px}.fs li{border-top:2px solid var(--line);padding-top:16px}.fs li.now{border-color:var(--ink)}.fs i{font-style:normal;font-weight:600;color:var(--mut)}.fs .ok i{color:var(--ok)}.fs h3{margin:6px 0 4px}.fs p{color:var(--mut);font-size:15px}
 .fsb{display:flex;align-items:center;gap:6px 14px;background:var(--soft);border-radius:16px;padding:10px 8px 10px 18px;margin-bottom:22px;font-size:15px}.fsb p{flex:1}.fsb .btn{flex:none}.vh{position:absolute;opacity:0;pointer-events:none}
 @media(max-width:860px){.fs{grid-template-columns:minmax(0,1fr);gap:0}.fs li{display:grid;grid-template-columns:24px minmax(0,1fr);border-top:1px solid var(--line);padding:12px 0}.fs h3{margin:0 0 2px}.fsb{flex-wrap:wrap}.fsb p{flex:1 1 60%}}
+.toast .btn{background:var(--bg);color:var(--ink);border:0;margin:6px 0 6px 12px;min-height:38px;padding:6px 16px}
 </style></head>
 <!-- The general dictionary is made from WordNet.
 WordNet Release 3.0
@@ -205,7 +206,7 @@ Princeton University and LICENSEE agrees to preserve same.
 <div id="pop" hidden role="dialog" aria-label="Meaning"></div>
 <dialog id="dlg"><div class="d" id="dbox"></div></dialog>
 <div id="work" hidden role="status"><div><h2 id="wt"></h2><span class="met"><b id="wb" style="width:0"></b></span><ul id="wl"></ul></div></div>
-<script>window.PTWEB="v1798287238";window.PTAV="569216735e";</script>
+<script>window.PTWEB="v1798287570";window.PTAV="569216735e";</script>
 <script>/**
  * @licstart The following is the entire license notice for the
  * JavaScript code in this page
@@ -2157,13 +2158,15 @@ const nextSteps=()=>{const o=[],D=due(),DW=dueWords(),p=PAPERS.find(p=>p.id===S.
   const nx=PAPERS.find(q=>q!==p&&prog(q).n<prog(q).of);if(nw>3)o.push({h:`Learn ${pl(Math.min(8,nw),'new word')} from ${p.name}`,t:'',b:'Learn words',act:'openp',id:p.id});if(nx)o.push({h:'Read '+nx.name,t:'',b:'Read '+nx.name,act:'open',id:nx.id})}
  return o};
 const place2=(p,i)=>{const a=A;A=p;const t=place(i);A=a;return t};
+// when this copy was made, so that anyone can see if it is the newest
+const edition=()=>{const v=+String(window.PTWEB||window.PTVER||'').replace('v','');return v?`<p class="mut sm" style="margin-top:22px">This version: ${new Date(v*1000).toLocaleString('en-GB',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}</p>`:''};
 const TRASH='<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7"/></svg>';
 const drawHome=()=>{const N=nextSteps(),n=N[0],rest=N.slice(1,3),fresh=!Object.keys(S.read).length&&!PAPERS.some(p=>p.auto);
  main.innerHTML=`<div class="page"><section class="next in">${fresh?'<h1 style="max-width:none"><span>Drop in a paper.</span><span>Defend it like you wrote it.</span></h1>':`<p class="mut">Next</p><h1>${esc(n.h)}</h1>`}<p class="lead">${esc(fresh?'The trainer takes any PDF apart, paragraph by paragraph, and turns it into a guide and a judge.':n.t)}</p><div class="bar">${fresh?`<button class="btn go big3" data-act="pick">Choose a PDF</button><button class="btn big3" data-act="open" data-id="${PAPERS[0].id}">Start with ${esc(PAPERS[0].name)}</button>`:`<button class="btn go big3" data-act="${n.act}" data-id="${attr(n.id||'')}">${esc(n.b)}</button>${rest.map(x=>`<button class="lnk" data-act="${x.act}" data-id="${attr(x.id||'')}">${esc(x.h)}</button>`).join('')}`}</div></section>
  ${firstList()}<section class="sect"><h2>Your papers</h2><div class="lib">${PAPERS.map(p=>{const g=prog(p),v=Math.round(score(p)*100);return`<div class="row"><button class="open" data-act="open" data-id="${attr(p.id)}"><strong>${esc(p.name)}</strong><span>${esc(cut(p.full||'',130))}</span>${p.auto&&p.d.scan?'<span class="tag">read from a scan, so check spellings and numbers</span>':''}</button><div class="prog sm mut">${g.n} of ${g.of} read<span class="met"><b style="width:${100*g.n/g.of}%"></b></span><span style="display:block;margin-top:8px">Judge ${v}%<span class="met"><b style="width:${v}%"></b></span></span></div><span>${p.auto?`<button class="ico" data-act="del" data-id="${attr(p.id)}" title="Remove" aria-label="Remove ${attr(p.name)}">${TRASH}</button>`:''}</span></div>`}).join('')}</div>
  <div class="zone"><p>Drop a PDF anywhere on this page. It stays in this browser.</p><div class="bar" style="margin:0"><button class="btn" data-act="pick">Choose a PDF</button><button class="lnk" data-act="paste">Paste text</button></div></div></section>
- <div class="more"><button class="lnk" data-act="go" data-to="compare">Compare papers</button><button class="lnk" data-act="go" data-to="craft">How papers are built</button><button class="lnk" data-act="go" data-to="notes">My worksheets</button><button class="lnk" data-act="backup">Save a backup</button><button class="lnk" data-act="restore">Restore a backup</button></div>
- <details class="lim"><summary>What it can and cannot do</summary><div><p>Sybil was explained by hand. Papers you add are read by fixed rules and small AI models on this computer, not by a person. Text marked ${FACT} is copied word for word, with its page. Text marked ${GUESS} can be wrong, and you can correct it with one tap.</p><p style="margin-top:10px">It reads scans too, but with small spelling mistakes. Without the large AI it cannot look inside tables and pictures or put a sentence into plain words. It never knows if a study is good. That part stays yours.</p></div></details></div>`};
+ <div class="more"><button class="lnk" data-act="fshow">First steps</button><button class="lnk" data-act="go" data-to="compare">Compare papers</button><button class="lnk" data-act="go" data-to="craft">How papers are built</button><button class="lnk" data-act="go" data-to="notes">My worksheets</button><button class="lnk" data-act="backup">Save a backup</button><button class="lnk" data-act="restore">Restore a backup</button></div>
+ <details class="lim"><summary>What it can and cannot do</summary><div><p>Sybil was explained by hand. Papers you add are read by fixed rules and small AI models on this computer, not by a person. Text marked ${FACT} is copied word for word, with its page. Text marked ${GUESS} can be wrong, and you can correct it with one tap.</p><p style="margin-top:10px">It reads scans too, but with small spelling mistakes. Without the large AI it cannot look inside tables and pictures or put a sentence into plain words. It never knows if a study is good. That part stays yours.</p></div></details>${edition()}</div>`};
 
 // ---- two questions when a section ends, with the page covered
 let pause=null;
@@ -2390,15 +2393,15 @@ const FIRST=[
 const TOUCH=()=>matchMedia('(pointer:coarse)').matches;
 // only for someone with nothing read and no paper of their own yet
 const startFirst=()=>{if(!S.first&&!Object.keys(S.read).length&&!Object.keys(S.quiz).length&&!PAPERS.some(p=>p.auto))S.first={on:1}};
-const firstNow=()=>{if(!S.first||!S.first.on)return-1;const i=FIRST.findIndex(x=>!x.ok());if(i<0){S.first.on=0;save();toast('You know the whole loop now: read, practise, defend.')}return i};
+const firstNow=()=>{if(!S.first||!S.first.on)return-1;const i=FIRST.findIndex(x=>!x.ok());if(i<0&&!S.first.again){S.first.on=0;save();toast('You know the whole loop now: read, practise, defend.')}return i};
 const skipped=x=>!!x.ai&&!Cloud.on&&!Mind.large&&!!S.first.noai;
-const firstList=()=>{const n=firstNow();if(n<0)return'';const x=FIRST[n];
+const firstList=()=>{const n=firstNow();if(!S.first||!S.first.on)return'';const x=FIRST[n]||{};
  return`<section class="sect" id="first"><div class="hd"><h2>First steps</h2><button class="lnk sm" data-act="fskip">Hide these</button></div><ol class="fs">${FIRST.map((x,i)=>`<li class="${x.ok()&&!skipped(x)?'ok':i===n?'now':''}"><i aria-hidden="true">${x.ok()&&!skipped(x)?'✓':i+1}</i><div><h3>${x.t}${x.ok()&&!skipped(x)?'<span class="vh"> (done)</span>':''}</h3><p>${esc(skipped(x)?'Skipped. You can still do it at any time.':x.s())}</p>${x.ai&&Cloud.can&&!Cloud.on&&!Mind.large?'<button class="lnk sm" data-act="ai">Connect it</button>':''}</div></li>`).join('')}</ol>${x.at?`<div class="bar"><button class="btn" data-act="fgo">Go to step ${n+1}</button></div>`:''}</section>`};
 // one line at the top of the page where the step happens
 const putFirst=()=>{$('fs')?.remove();const n=firstNow();if(n<1||!['read','practise','judge','defend'].includes(view))return;const x=FIRST[n],box=view==='read'?$('guide'):main.querySelector('.page'),here=x.ai||x.at===view||x.at==='practise'&&view==='judge';
  if(box)box.insertAdjacentHTML('afterbegin',`<div class="fsb" id="fs" role="status"><p><b>Step ${n+1} of ${FIRST.length}: ${x.t[0].toLowerCase()+x.t.slice(1)}.</b> ${esc(here?x.s():x.at==='read'?'Go back to the paper for this one.':'This one is under Practise.')}</p>${x.ai?'<button class="btn go" data-act="ai">Connect it</button><button class="lnk sm" data-act="fnoai">Skip</button>':here?'':`<button class="btn" data-act="fgo">Take me there</button>`}<button class="ico" data-act="fskip" aria-label="Hide the first steps" title="Hide the first steps"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>`)};
 const redoFirst=()=>{if(view==='home'){const e=$('first');if(e){const h=firstList();h?e.outerHTML=h:e.remove()}}else putFirst()};
-const firstACT={fnoai:()=>{S.first.noai=1;save();redoFirst();toast('You can connect it later with the star button at the top.')},fskip:()=>{S.first.on=0;save();$('fs')?.remove();$('first')?.remove()},fgo:()=>{const n=firstNow();if(n>0)openPaper(PAPERS.some(p=>p.id===S.paper)?S.paper:PAPERS[0].id,FIRST[n].at)}};
+const firstACT={fshow:()=>{S.first={...S.first,on:1,again:1,open:1};delete S.first.noai;save();$('first')?.remove();document.querySelector('.page .next')?.insertAdjacentHTML('afterend',firstList());$('first').scrollIntoView({block:'center',behavior:calm()?'auto':'smooth'})},fnoai:()=>{S.first.noai=1;save();redoFirst();toast('You can connect it later with the star button at the top.')},fskip:()=>{S.first.on=0;delete S.first.again;save();$('fs')?.remove();$('first')?.remove()},fgo:()=>{const n=firstNow();if(n>0)openPaper(PAPERS.some(p=>p.id===S.paper)?S.paper:PAPERS[0].id,FIRST[n].at)}};
 
 // ---- the cloud AI: connecting it, and asking before a paper leaves the computer
 const cloudPid=back=>back&&deepP||(run&&run.l&&run.l[run.i]&&run.l[run.i].pid)||(A?A.id:'');
@@ -2473,10 +2476,16 @@ const route=()=>{let h=location.hash.slice(1);h=OLD[h]||h;if(h==='words'&&!W||h=
 addEventListener('hashchange',route);
 const boot=async()=>{for(const r of await DB.all())try{if(r.id==='_ai'){savedAI=r.h;continue}const{pdf,...x}=r;if(okDoc(x.d)){addRec(x);if(stale(x)&&pdf)toRead.push(x.id)}}catch(e){console.error(e)}startFirst();A=null;const open_=/^#(read|defend|practise|judge|words)/.test(location.hash)&&(S.paper||PAPERS[0].id);if(toRead.includes(open_))await reread(open_,true);route();document.documentElement.dataset.ready='1';rereadAll()};
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({}));boot();
-// the website is updated in place: say so when a newer one is out
-if(window.PTWEB){let told=0;const look=async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'}),v=r.ok&&(await r.text()).trim();if(v&&v!==PTWEB&&/^\w+$/.test(v)&&told!==v){told=v;toast('A newer trainer is ready. Reload the page to use it. Your progress stays.')}}catch(e){}};document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});setInterval(look,3e5)}
-// the page in the folder is updated from outside: say so when a newer one is there
-if(window.PTDIR){const look=()=>{const e=document.createElement('script');e.src='parts/version.js?'+Date.now();e.onload=()=>{e.remove();if(window.PTNEW&&PTNEW!==PTVER)toast('A newer trainer is ready. Press F5 to use it.')};e.onerror=()=>e.remove();document.head.append(e)};document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});setInterval(look,3e5)}
+// both copies are updated in place. A browser may keep an old page for a while, so the page looks for itself
+const newer=go=>{if($('upd'))return;clearTimeout(tt);document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.id='upd';d.setAttribute('role','status');d.innerHTML='A newer trainer is ready. Your progress stays. <button class="btn">Update now</button>';d.querySelector('button').onclick=go;document.body.append(d)};
+if(window.PTWEB){const t0=Date.now();
+ // the newest page goes into the browser's store first, so that the reload cannot bring the old one back
+ const fresh=async v=>{const r=await fetch(location.pathname,{cache:'reload'});return r.ok&&(await r.text()).includes('PTWEB="'+v+'"')};
+ const look=async()=>{try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'}),v=r.ok&&(await r.text()).trim();if(!v||v===PTWEB||!/^v\d+$/.test(v)||+v.slice(1)<+PTWEB.slice(1)||!await fresh(v))return;
+  let tried='1';try{tried=sessionStorage.getItem('pt-up');sessionStorage.setItem('pt-up',v)}catch(e){}
+  if(tried!==v&&Date.now()-t0<6000&&view==='home'&&!dlg.open&&$('work').hidden)location.reload();else newer(()=>location.reload())}catch(e){}};
+ look();document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});setInterval(look,3e5)}
+if(window.PTDIR){const look=()=>{const e=document.createElement('script');e.src='parts/version.js?'+Date.now();e.onload=()=>{e.remove();if(window.PTNEW&&PTNEW!==PTVER)newer(()=>location.reload())};e.onerror=()=>e.remove();document.head.append(e)};document.addEventListener('visibilitychange',()=>{if(!document.hidden)look()});setInterval(look,3e5)}
 window.__pt={go,partOf,proofOf,gapOf,get run(){return run},PAPERS,ahead,meaning,Words,termsOf,deep,take,get A(){return A},get cur(){return cur},S,Mind,View};
 }
 </script></body></html>
