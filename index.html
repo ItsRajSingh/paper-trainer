@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LmBTbcF0S54nKvBqpe5R19pi3ZEqF2/ZZKQcblsG4cE=' 'sha256-l4/RstE0qY6YlmGGqXd3vr+H2Odw2tqx7ONofiGlqmw=' 'sha256-CQlKB/ke8Jd8t9I0Lkw/QOX37WArn/Udp49MB2R/O7w=' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data: blob:; connect-src 'self' blob: data: https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-fQIj4SZCqduAriHJhO3R+RVkVwdM+3usAbRgrytiufc=' 'sha256-l4/RstE0qY6YlmGGqXd3vr+H2Odw2tqx7ONofiGlqmw=' 'sha256-fKE97uQQFvhpeQkF5JvoCCzGO7Ecn5jUZcV8nTBGkNw=' 'wasm-unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data: blob:; connect-src 'self' blob: data: https://generativelanguage.googleapis.com; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Paper trainer</title>
 <meta name="description" content="Drop in a research paper as a PDF. The trainer explains it paragraph by paragraph and asks you the questions a strict judge would.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='3' width='22' height='26' rx='3' fill='%23fff' stroke='%23222' stroke-width='2'/%3E%3Cpath d='M9 15h14' stroke='%23ffd400' stroke-width='6'/%3E%3Cpath d='M10 9h12M10 15h12M10 21h7' stroke='%23222' stroke-width='2'/%3E%3C/svg%3E">
@@ -205,7 +205,7 @@ Princeton University and LICENSEE agrees to preserve same.
 <div id="pop" hidden role="dialog" aria-label="Meaning"></div>
 <dialog id="dlg"><div class="d" id="dbox"></div></dialog>
 <div id="work" hidden role="status"><div><h2 id="wt"></h2><span class="met"><b id="wb" style="width:0"></b></span><ul id="wl"></ul></div></div>
-<script>window.PTWEB="v1798286754";window.PTAV="569216735e";</script>
+<script>window.PTWEB="v1798286917";window.PTAV="569216735e";</script>
 <script>/**
  * @licstart The following is the entire license notice for the
  * JavaScript code in this page
@@ -1935,7 +1935,8 @@ const score=p=>{const q=p.Q;return q.length?q.reduce((t,x)=>t+(S.quiz[qid(x)]??0
 // ---- small helpers
 let tt;const toast=t=>{document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;document.body.append(d);clearTimeout(tt);tt=setTimeout(()=>d.remove(),4200)};
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-const swap=f=>{if(document.startViewTransition&&!calm()&&!document.hidden)document.startViewTransition(f);else f()};
+// the first page is drawn at once, and a browser that is not painting must never leave a page blank
+let drawn=false;const swap=f=>{let ran=false;const g=()=>{if(!ran){ran=true;f()}};if(drawn&&document.startViewTransition&&!calm()&&!document.hidden){const t=document.startViewTransition(g);[t.ready,t.updateCallbackDone,t.finished].forEach(p=>p.catch(()=>{}));setTimeout(g,400)}else g();drawn=true};
 const dlg=$('dlg'),openD=h=>{$('dbox').innerHTML=h;if(!dlg.open)dlg.showModal()};
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 const X='<button class="ico" data-act="close" aria-label="Close" style="float:right;margin:-8px -10px 0 8px"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>';
